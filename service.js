@@ -1,43 +1,40 @@
 const express = require("express");
 const admin = require("firebase-admin");
-const cors = require("cors");
 
 const app = express();
 app.use(express.json());
-app.use(cors());
 
-// Firebase init
+// Firebase setup
 const serviceAccount = require("./serviceAccountKey.json");
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
-  databaseURL: "https://YOUR_PROJECT_ID.firebaseio.com"
+  databaseURL: "https://smart-home-2d66c-default-rtdb.firebaseio.com"
 });
-
 const db = admin.database();
 
 // Test route
 app.get("/", (req, res) => {
-  res.send("Backend Running 🚀");
+  res.send("Backend + Firebase Running 🚀");
 });
 
-// 🔥 CONTROL RELAY (MAIN API)
-app.post("/relay", async (req, res) => {
-  const { relay, state } = req.body;
+// 🔥 CONTROL RELAY
+app.post("/all-relays", async (req, res) => {
+  const data = req.body;
 
   try {
-    await db.ref(relay).set(state);
+    await db.ref("/").update(data);
 
     res.json({
       success: true,
-      message: `${relay} turned ${state}`
+      message: "All relays updated"
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// OPTIONAL: get status
+// GET relay status
 app.get("/status/:relay", async (req, res) => {
   const relay = req.params.relay;
 
