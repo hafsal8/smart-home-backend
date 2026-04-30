@@ -1,16 +1,19 @@
 const express = require("express");
 const admin = require("firebase-admin");
+const cors = require("cors");
 
 const app = express();
 app.use(express.json());
+app.use(cors());
 
 // Firebase setup
-const serviceAccount = require("./serviceAccountKey.json");
+const serviceAccount = JSON.parse(process.env.FIREBASE_KEY);
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
   databaseURL: "https://smart-home-2d66c-default-rtdb.firebaseio.com"
 });
+
 const db = admin.database();
 
 // Test route
@@ -18,7 +21,7 @@ app.get("/", (req, res) => {
   res.send("Backend + Firebase Running 🚀");
 });
 
-// 🔥 CONTROL RELAY
+// Control all relays
 app.post("/all-relays", async (req, res) => {
   const data = req.body;
 
@@ -34,7 +37,7 @@ app.post("/all-relays", async (req, res) => {
   }
 });
 
-// GET relay status
+// Get relay status
 app.get("/status/:relay", async (req, res) => {
   const relay = req.params.relay;
 
@@ -46,6 +49,8 @@ app.get("/status/:relay", async (req, res) => {
   });
 });
 
-app.listen(3000, () => {
-  console.log("Server running on port 3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("Server running on port " + PORT);
 });
